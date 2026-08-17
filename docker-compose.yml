@@ -1,0 +1,16 @@
+services:
+  assessment-agent:
+    build: .
+    container_name: multi-skill-assessment-agent
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_PATH: /app/data/app.db
+    volumes:
+      - assessment_data:/app/data
+
+volumes:
+  assessment_data:
