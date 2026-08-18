@@ -196,7 +196,7 @@ function seedPassedAssessment(
       task_no, employee_id, style_no, process_code, process_name, process_type,
       is_key_process, standard_time, standard_time_source, planned_date,
       assessor_name, status, created_by, created_at, updated_at
-    ) VALUES (?, ?, '12345', ?, ?, '普通工序', ?, ?, '款号+工序（模拟 MES）', ?, '王考核员', 'passed', '演示种子', ?, ?)
+    ) VALUES (?, ?, '12345', ?, ?, '普通工序', ?, ?, 'Excel 演示数据', ?, '王考核员', 'passed', '演示种子', ?, ?)
   `).run(taskNo, employeeId, processCode, processName, isKeyProcess, standardTime, date, now, now);
 
   const result = db.prepare(`

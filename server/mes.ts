@@ -20,13 +20,13 @@ export interface MesProcess {
   styleName: string;
 }
 
-export interface MesAdapter {
+export interface MasterDataAdapter {
   findEmployee(employeeNo: string): MesEmployee | null;
   findStyleProcess(styleNo: string, processCodeOrName: string): MesProcess | null;
   matchProcessFromText(styleNo: string, text: string): MesProcess | null;
 }
 
-export class MockMesAdapter implements MesAdapter {
+export class LocalDataAdapter implements MasterDataAdapter {
   constructor(private readonly db: AppDatabase) {}
 
   findEmployee(employeeNo: string): MesEmployee | null {
@@ -74,6 +74,8 @@ export class MockMesAdapter implements MesAdapter {
   }
 }
 
+export { LocalDataAdapter as MockMesAdapter };
+
 function mapEmployee(row: Record<string, unknown>): MesEmployee {
   return {
     id: Number(row.id),
@@ -93,7 +95,7 @@ function mapProcess(row: Record<string, unknown>): MesProcess {
     processType: String(row.process_type),
     isKeyProcess: Boolean(row.is_key_process),
     standardTime: Number(row.standard_time),
-    standardTimeSource: '款号+工序（模拟 MES）',
+    standardTimeSource: 'Excel 主数据',
     styleName: String(row.style_name),
   };
 }

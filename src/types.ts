@@ -112,6 +112,26 @@ export interface AgentDraft {
   remark?: string;
 }
 
+export interface ImportPreview {
+  type: 'employees' | 'assessments';
+  fileName: string;
+  headers: string[];
+  rowCount: number;
+  validCount: number;
+  errors: Array<{ row: number; field?: string; message: string }>;
+  sample: Array<Record<string, unknown>>;
+}
+
+export interface ImportResult {
+  type: 'employees' | 'assessments';
+  fileName: string;
+  imported: number;
+  skipped: number;
+  errors: Array<{ row: number; field?: string; message: string }>;
+  affectedEmployees: number;
+  message: string;
+}
+
 export type AgentResponse =
   | { kind: 'clarification' | 'error' | 'answer'; message: string; employeeId?: number }
   | { kind: 'draft'; message: string; draft: AgentDraft };

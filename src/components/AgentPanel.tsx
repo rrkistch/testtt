@@ -85,7 +85,7 @@ export function AgentPanel({ onTaskCreated, onEmployeeOpen }: AgentPanelProps) {
           <span className="icon-box agent-icon"><Sparkles size={18} /></span>
           <div>
             <h2>考核 Agent</h2>
-            <p><span className="live-dot" />本地规则解析 · 模拟 MES</p>
+            <p><span className="live-dot" />本地规则解析 · Excel 主数据</p>
           </div>
         </div>
         <button className="icon-button" onClick={clear} title="新建会话" aria-label="新建会话">
@@ -137,7 +137,7 @@ function DraftConfirmation({ draft, busy, onConfirm, onCancel }: {
 }) {
   return (
     <div className="confirmation-sheet">
-      <div className="confirmation-source"><Database size={14} /> 模拟 MES 已匹配</div>
+      <div className="confirmation-source"><Database size={14} /> 本地数据已匹配</div>
       <dl className="confirm-grid">
         <div><dt>员工</dt><dd>{draft.employeeName} · {draft.employeeNo}</dd></div>
         <div><dt>组织</dt><dd>{draft.department} / {draft.workshop}</dd></div>

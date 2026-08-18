@@ -1,6 +1,6 @@
 import type { AgentDraft } from '../shared/types.js';
 import type { AppDatabase } from './db.js';
-import type { MesAdapter } from './mes.js';
+import type { MasterDataAdapter } from './mes.js';
 import { getEmployeeDetail } from './domain.js';
 
 export type AgentResponse =
@@ -9,7 +9,7 @@ export type AgentResponse =
   | { kind: 'answer'; message: string; employeeId?: number }
   | { kind: 'draft'; message: string; draft: AgentDraft };
 
-export function handleAgentMessage(db: AppDatabase, mes: MesAdapter, message: string): AgentResponse {
+export function handleAgentMessage(db: AppDatabase, mes: MasterDataAdapter, message: string): AgentResponse {
   const text = message.trim();
   if (!text) return { kind: 'clarification', message: '请描述要创建的考核任务，或输入工号查询技能等级。' };
 
@@ -18,7 +18,7 @@ export function handleAgentMessage(db: AppDatabase, mes: MesAdapter, message: st
   if (isQuery) {
     if (!employeeNo) return { kind: 'clarification', message: '请补充要查询的员工工号。' };
     const employee = mes.findEmployee(employeeNo);
-    if (!employee) return { kind: 'error', message: `模拟 MES 中找不到工号 ${employeeNo}。` };
+    if (!employee) return { kind: 'error', message: `员工库中找不到工号 ${employeeNo}。请先导入员工名单。` };
     const detail = getEmployeeDetail(db, employee.id);
     const processNames = detail.skills.map((skill) => skill.processName).join('、') || '暂无';
     return {
@@ -30,7 +30,7 @@ export function handleAgentMessage(db: AppDatabase, mes: MesAdapter, message: st
 
   if (!employeeNo) return { kind: 'clarification', message: '请补充员工工号，例如“工号 10086”。' };
   const employee = mes.findEmployee(employeeNo);
-  if (!employee) return { kind: 'error', message: `模拟 MES 中找不到工号 ${employeeNo}，请核对后重试。` };
+  if (!employee) return { kind: 'error', message: `员工库中找不到工号 ${employeeNo}，请先导入员工名单。` };
 
   const styleNo = extractValue(text, /款号\s*[:：]?\s*([A-Za-z0-9-]+)/i);
   if (!styleNo) return { kind: 'clarification', message: `已找到 ${employee.employeeName}，请补充款号。` };
@@ -65,7 +65,7 @@ export function handleAgentMessage(db: AppDatabase, mes: MesAdapter, message: st
 
   return {
     kind: 'draft',
-    message: '基础数据已从模拟 MES 补全。请确认后创建考核任务。',
+    message: '基础数据已从 Excel 本地主数据补全。请确认后创建考核任务。',
     draft,
   };
 }

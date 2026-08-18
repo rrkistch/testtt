@@ -9,7 +9,7 @@ const app = createApp(db);
 
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`API listening on http://localhost:${port}`);
-  console.log('MES adapter: mock | Agent parser: local rules');
+  console.log('Data source: Excel/local database | Agent parser: local rules');
 });
 
 function shutdown() {

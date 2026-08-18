@@ -1,9 +1,12 @@
-import type { AgentDraft, AgentResponse, Dashboard, EmployeeDetail, EmployeeSummary, Task } from './types';
+import type { AgentDraft, AgentResponse, Dashboard, EmployeeDetail, EmployeeSummary, ImportPreview, ImportResult, Task } from './types';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const headers = options?.body instanceof FormData
+    ? options.headers
+    : { 'Content-Type': 'application/json', ...options?.headers };
   const response = await fetch(path, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    headers,
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || '请求失败');
@@ -36,4 +39,17 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ approved, reason }),
   }),
+  importPreview: (file: File, type: 'employees' | 'assessments') => {
+    const form = new FormData();
+    form.append('type', type);
+    form.append('file', file);
+    return request<ImportPreview>('/api/imports/preview', { method: 'POST', body: form, headers: {} });
+  },
+  importExecute: (file: File, type: 'employees' | 'assessments') => {
+    const form = new FormData();
+    form.append('type', type);
+    form.append('file', file);
+    return request<ImportResult>('/api/imports/execute', { method: 'POST', body: form, headers: {} });
+  },
+  templateUrl: (type: 'employees' | 'assessments') => `/api/imports/template/${type}`,
 };

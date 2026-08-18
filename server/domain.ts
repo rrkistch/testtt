@@ -1,6 +1,6 @@
 import type { AppDatabase } from './db.js';
 import type { AgentDraft, AssessmentInput, DashboardData } from '../shared/types.js';
-import type { MesAdapter } from './mes.js';
+import type { MasterDataAdapter } from './mes.js';
 
 export class DomainError extends Error {
   constructor(message: string, public readonly statusCode = 400) {
@@ -10,7 +10,7 @@ export class DomainError extends Error {
 
 export function createAssessmentTask(
   db: AppDatabase,
-  mes: MesAdapter,
+  mes: MasterDataAdapter,
   draft: Pick<AgentDraft, 'employeeNo' | 'styleNo' | 'processCode' | 'plannedDate' | 'assessorName' | 'remark'>,
   actor = '企微试验用户',
 ) {

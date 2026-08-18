@@ -1,10 +1,21 @@
 import express from 'express';
+import multer from 'multer';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { AppDatabase } from './db.js';
-import { MockMesAdapter } from './mes.js';
-import { handleAgentMessage } from './agent.js';
+import {
+  executeWorkbook,
+  previewWorkbook,
+  createTemplate,
+  type ImportType,
+} from './excel-import.js';
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
+import { LocalDataAdapter } from './mes.js';
 import {
   DomainError,
   createAssessmentTask,
@@ -18,6 +29,7 @@ import {
   startTask,
   submitAssessmentResult,
 } from './domain.js';
+import { handleAgentMessage } from './agent.js';
 
 const agentMessageSchema = z.object({ message: z.string().min(1).max(500) });
 const confirmSchema = z.object({
@@ -40,14 +52,15 @@ const reviewSchema = z.object({
   approved: z.boolean(),
   reason: z.string().max(300).optional(),
 });
+const importTypeSchema = z.enum(['employees', 'assessments']);
 
 export function createApp(db: AppDatabase) {
   const app = express();
-  const mes = new MockMesAdapter(db);
+  const localData = new LocalDataAdapter(db);
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_request, response) => {
-    response.json({ ok: true, mesMode: 'mock', agentMode: 'local-rules', database: 'sqlite' });
+    response.json({ ok: true, dataMode: 'excel-local', agentMode: 'local-rules', database: 'sqlite' });
   });
 
   app.get('/api/dashboard', (_request, response) => response.json(getDashboard(db)));
@@ -57,14 +70,35 @@ export function createApp(db: AppDatabase) {
   app.get('/api/employees/:id', (request, response) => response.json(getEmployeeDetail(db, Number(request.params.id))));
   app.get('/api/audit-logs', (_request, response) => response.json(getAuditLogs(db)));
 
+  app.get('/api/imports/template/:type', (request, response) => {
+    const type = importTypeSchema.parse(request.params.type);
+    const buffer = createTemplate(type);
+    response
+      .type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .set('Content-Disposition', `attachment; filename="${type === 'employees' ? '员工名单模板' : '考核任务模板'}.xlsx"`)
+      .send(buffer);
+  });
+
+  app.post('/api/imports/preview', upload.single('file'), (request, response) => {
+    const type = importTypeSchema.parse(request.body.type);
+    if (!request.file) throw new DomainError('请选择 Excel 文件');
+    response.json(previewWorkbook(db, request.file.buffer, type, request.file.originalname));
+  });
+
+  app.post('/api/imports/execute', upload.single('file'), (request, response) => {
+    const type = importTypeSchema.parse(request.body.type);
+    if (!request.file) throw new DomainError('请选择 Excel 文件');
+    response.json(executeWorkbook(db, request.file.buffer, type, request.file.originalname));
+  });
+
   app.post('/api/agent/messages', (request, response) => {
     const input = agentMessageSchema.parse(request.body);
-    response.json(handleAgentMessage(db, mes, input.message));
+    response.json(handleAgentMessage(db, localData, input.message));
   });
 
   app.post('/api/agent/confirm', (request, response) => {
     const input = confirmSchema.parse(request.body);
-    const task = createAssessmentTask(db, mes, input);
+    const task = createAssessmentTask(db, localData, input);
     response.status(201).json(task);
   });
 

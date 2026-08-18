@@ -1,17 +1,19 @@
-import { ClipboardList, Database, LayoutDashboard, LoaderCircle, Menu, RefreshCw, ShieldCheck, Sparkles, UsersRound, XCircle } from 'lucide-react';
+import { ClipboardList, Database, FileUp, LayoutDashboard, LoaderCircle, Menu, RefreshCw, ShieldCheck, Sparkles, UsersRound, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { ImportView } from './components/ImportView';
 import { Overview } from './components/Overview';
 import { SkillsView } from './components/SkillsView';
 import { TasksView } from './components/TasksView';
 import type { Dashboard, EmployeeSummary, Task } from './types';
 
-type View = 'overview' | 'tasks' | 'skills';
+type View = 'overview' | 'tasks' | 'skills' | 'import';
 
 const viewMeta: Record<View, { title: string; subtitle: string }> = {
   overview: { title: '考核工作台', subtitle: '多能工考核与技能评级总览' },
   tasks: { title: '考核任务', subtitle: '现场录入、结果审核与任务追踪' },
   skills: { title: '员工技能库', subtitle: '有效技能、重点工序与等级记录' },
+  import: { title: 'Excel 数据导入', subtitle: '导入员工名单和考核记录，自动更新技能库' },
 };
 
 export function App() {
@@ -74,9 +76,10 @@ export function App() {
           <NavButton view="overview" active={view === 'overview'} onClick={setView} icon={<LayoutDashboard />} label="工作台" />
           <NavButton view="tasks" active={view === 'tasks'} onClick={setView} icon={<ClipboardList />} label="考核任务" count={dashboard.metrics.pendingAssessment + dashboard.metrics.pendingReview} />
           <NavButton view="skills" active={view === 'skills'} onClick={setView} icon={<UsersRound />} label="员工技能库" />
+          <NavButton view="import" active={view === 'import'} onClick={setView} icon={<FileUp />} label="Excel 导入" />
         </nav>
         <div className="sidebar-footer">
-          <div className="system-state"><Database size={16} /><span><strong>模拟 MES</strong><small>连接正常</small></span><i /></div>
+          <div className="system-state"><Database size={16} /><span><strong>Excel 本地数据</strong><small>无需 MES</small></span><i /></div>
           <div className="sidebar-user"><span>赵</span><div><strong>赵审核员</strong><small>审核人员</small></div></div>
         </div>
       </aside>
@@ -96,6 +99,7 @@ export function App() {
           {view === 'overview' && <Overview dashboard={dashboard} tasks={tasks} onRefresh={() => loadData(true)} onOpenTask={openTask} onEmployeeOpen={openEmployee} />}
           {view === 'tasks' && <TasksView tasks={tasks} selectedId={selectedTaskId} onSelect={setSelectedTaskId} onRefresh={() => loadData(true)} />}
           {view === 'skills' && <SkillsView employees={employees} selectedId={selectedEmployeeId} onSelect={setSelectedEmployeeId} />}
+          {view === 'import' && <ImportView employeeCount={employees.length} onRefresh={() => loadData(true)} onOpenSkills={() => setView('skills')} />}
         </div>
       </main>
 
@@ -103,6 +107,7 @@ export function App() {
         <NavButton view="overview" active={view === 'overview'} onClick={setView} icon={<LayoutDashboard />} label="工作台" />
         <NavButton view="tasks" active={view === 'tasks'} onClick={setView} icon={<ClipboardList />} label="任务" count={dashboard.metrics.pendingAssessment + dashboard.metrics.pendingReview} />
         <NavButton view="skills" active={view === 'skills'} onClick={setView} icon={<UsersRound />} label="技能库" />
+        <NavButton view="import" active={view === 'import'} onClick={setView} icon={<FileUp />} label="导入" />
       </nav>
     </div>
   );
